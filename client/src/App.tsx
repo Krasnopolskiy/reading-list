@@ -7,6 +7,12 @@ function App() {
   const [books, setBooks] = useState<Book[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+  const visibleBooks = books.filter((book) =>
+    book.title.toLowerCase().includes(normalizedQuery),
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,7 +74,24 @@ function App() {
       {!isLoading && !loadError && books.length === 0 && (
         <p>Список пока пуст. Добавьте первую книгу.</p>
       )}
-      {books.length > 0 && <BookList books={books} />}
+      {books.length > 0 && (
+        <>
+          <div className="book-search">
+            <label htmlFor="book-search">Поиск по названию</label>
+            <input
+              id="book-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </div>
+          {visibleBooks.length > 0 ? (
+            <BookList books={visibleBooks} />
+          ) : (
+            <p role="status">Ничего не найдено</p>
+          )}
+        </>
+      )}
     </main>
   )
 }
